@@ -39,119 +39,215 @@ dialog::backdrop{background:#102f2980}
 form,label{display:grid;gap:12px}
 form{gap:20px}
 [hidden]{display:none!important}
+h2,#team,#menu,#account{overflow-wrap:anywhere;max-width:100%}
+#search{width:200px}
+@media(max-width:600px){#search,#clients,#add{width:100%;flex:auto}article{padding:20px}header{gap:8px}header button{padding:8px}}
 </style>
-<header><strong>◒ Power Coffee</strong><small>Espace caisse</small></header>
+<header><strong>◒ Power Coffee</strong><small id="account"></small><button hidden id="logout">Déconnexion</button></header>
 <main>
+<p role="alert" id="error" style="color:#982f16"></p>
+<aside id="access" hidden style="max-width:420px;margin:8vh auto">
+<h2>Connexion à la caisse</h2><br>
+<form id="login">
+<label>Identifiant<input name="login" autocomplete="username" required></label>
+<label>Mot de passe<input type="password" name="password" autocomplete="current-password" required></label>
+<button class="primary">Se connecter</button></form></aside>
+<div id="shop" hidden>
 <h1>Cartes de fidélité</h1>
-<div class="row"><select id="clients" aria-label="Client"></select><button class="primary" id="add">+ Nouveau client</button></div>
+<div id="desk" hidden>
+<div class="row"><input type="search" id="search" placeholder="Nom ou numéro" aria-label="Rechercher">
+<select id="clients" aria-label="Client"></select><button id="add" class="primary">+ Nouveau client</button></div>
+</div>
 <section>
-<div class="row"><h2 id="owner"></h2><button id="newCard">+ Ajouter une carte</button></div>
+<div class="row"><h2 id="owner"></h2><button id="newCard" hidden>+ Ajouter une carte</button></div>
 <div id="cards"></div>
 </section>
-<aside><div class="row"><b>Dernières opérations</b><button id="undo">Annuler la dernière</button></div><div id="log"></div></aside>
-<footer>Stockage local · Données enregistrées uniquement dans ce navigateur.</footer>
+<aside id="share" hidden><details><summary>Lien personnel du client</summary>
+<p>Toute personne disposant de ce lien peut consulter ces soldes. Partagez-le uniquement avec ce client.</p>
+<input id="link" readonly style="width:100%" aria-label="Lien de consultation" onclick="this.select()">
+<div class="row"><button id="rotate">Remplacer le lien</button><a id="preview" target="_blank" rel="noopener">Aperçu client</a></div>
+</details></aside>
+<aside id="recent" hidden><div class="row"><b>Dernières opérations</b><button id="undo">Annuler la dernière</button></div><div id="log"></div></aside>
+<aside id="admin" hidden>
+<h2>Gestion</h2><p id="stats"></p>
+<div class="row"><b>Programme de fidélité</b><button id="coffee">Seuil Café</button><button id="program">+ Boisson</button></div>
+<p id="menu"></p>
+<div class="row"><b>Équipe</b><button id="employee">+ Caissier</button></div><p id="team"></p>
+</aside>
+<button id="refresh">Actualiser</button>
+</div>
 </main>
-<dialog id="modal"><form id="entry">
-<h2 id="heading"></h2>
-<label id="nameLabel">Nom ou pseudonyme<input id="person" maxlength="35" required pattern=".*\S.*"></label>
-<label id="drinkLabel">Boisson<input id="drink" required maxlength="28" pattern=".*\S.*"></label>
-<label id="limitLabel">Achats pour une boisson offerte<input type="number" id="limit" required min="1" max="20"></label>
-<div class="row"><button type="button" id="cancel">Fermer</button><button class="primary">Enregistrer</button></div>
-</form></dialog>
+<dialog id="modal"><form id="entry"><h2 id="heading"></h2><div id="fields" style="display:grid;gap:15px"></div>
+<p role="alert" id="issue" style="color:#982f16"></p>
+<div class="row"><button type="button" id="cancel">Fermer</button><button class="primary">Enregistrer</button></div></form></dialog>
 <script>
-const $ = id => document.getElementById(id)
-const key = 'power-coffee-v1'
-const people = JSON.parse(localStorage.getItem(key) || '[]')
-let current = 0
-function card(name,goal){return {name,goal,count:0}}
-function save(){
-  try {localStorage.setItem(key,JSON.stringify(people))}
-  catch {alert('Enregistrement impossible. Vérifiez le stockage du navigateur.');location.reload();return}
-  render()
+const $=id=>document.getElementById(id)
+const secret=location.hash.slice(1)
+let state={},busy=false
+const person=()=>state.person
+function el(tag,parent,text,cls=''){
+  const x=document.createElement(tag)
+  x.textContent=text
+  x.className=cls
+  parent.append(x)
+  return x
 }
-function element(tag,parent,text,cls=''){
-  const node=document.createElement(tag)
-  node.textContent=text
-  node.className=cls
-  parent.append(node)
-  return node
+async function api(path,data={}){
+  const res=await fetch('/api/'+path,{method:'POST',headers:{'Content-Type':'application/json','X-Power':'1'},body:JSON.stringify(data)})
+  const result=await res.json()
+  if(res.status===401) signedOut()
+  if(!res.ok) throw Object.assign(new Error(result.error),{status:res.status})
+  return result
 }
-function render(){
-  const p=people[current]
-  $('clients').replaceChildren()
-  people.forEach((v,i)=>$('clients').add(new Option(v.name+' · #'+(i+1),i)))
-  if(!p) $('clients').add(new Option('Aucun client'))
-  else $('clients').value=current
-  $('clients').disabled=!p
-  $('owner').textContent=p?'Mes cartes':'Premier client'
-  $('newCard').hidden=!p
+function signedOut(){
+  state={}
+  $('shop').hidden=$('logout').hidden=true
+  $('access').hidden=false
+  $('account').textContent=''
+  $('modal').close()
+  $('link').value=''
+  $('preview').removeAttribute('href')
+  for(const id of ['log','cards','clients','team','owner','fields']) $(id).replaceChildren()
+  $('search').value=''
+}
+async function task(fn){
+  if(busy)return
+  busy=true
+  $('error').textContent=$('issue').textContent=''
+  document.querySelector('main').inert=true
+  try{await fn()}catch(e){
+    const error=$($('modal').open?'issue':'error')
+    error.textContent=e.message
+    error.scrollIntoView({block:'center'})
+  }finally{busy=false;document.querySelector('main').inert=false}
+}
+async function load(id){
+  state=secret?await api('member',{secret}):await api('state',{id})
+  $('access').hidden=true
+  $('shop').hidden=false
+  $('account').textContent=secret?'Espace client':state.user.login+' · '+(state.user.role==='admin'?'Responsable':'Caisse')
+  $('logout').hidden=$('desk').hidden=!!secret
+  $('owner').textContent=secret?'Mes cartes · #'+state.id:person()?person().name+' · #'+idOf(): 'Créez votre premier client'
+  $('share').hidden=$('recent').hidden=!person()
   $('cards').replaceChildren()
-  $('log').replaceChildren()
-  $('undo').hidden=!p?.history.length
-  if(!p){
-    element('p',$('cards'),'Créez un client pour ouvrir sa carte Café.')
-    element('p',$('log'),'Aucune opération.')
-    return
+  for(const c of state.cards||[]){
+    const a=el('article',$('cards'),'')
+    const top=el('div',a,'','row')
+    el('h2',top,c.name)
+    el('b',top,c.points+' / '+c.goal)
+    const ready=c.points===c.goal
+    el('p',a,ready?'Une boisson offerte vous attend !':'1 boisson offerte après '+c.goal+' achat'+(c.goal>1?'s':''))
+    const grid=el('div',a,'','stamps')
+    for(let i=1;i<=c.goal;i++)el('i',grid,i<=c.points?'✓':i,i<=c.points?'done':'')
+    if(!secret)el('button',a,ready?'Valider le cadeau':'+ Ajouter un achat').onclick=()=>{
+      if(!ready||confirm('Remettre le cadeau '+c.name+' à '+person().name+' ?'))
+        change(ready?'gift':'buy',{card:c.id,version:c.version})
+    }
   }
-  p.cards.forEach((c,index)=>{
-    const a=element('article',$('cards'),'')
-    const top=element('div',a,'','row')
-    element('h2',top,c.name)
-    element('b',top,c.count+' / '+c.goal)
-    const ready=c.count===c.goal
-    element('p',a,ready?'Une boisson offerte vous attend !':'1 boisson offerte après '+c.goal+' achat'+(c.goal>1?'s':''))
-    const grid=element('div',a,'','stamps')
-    for(let i=1;i<=c.goal;i++) element('i',grid,i<=c.count?'✓':i,i<=c.count?'done':'')
-    element('button',a,ready?'Valider le cadeau':'+ Ajouter un achat').onclick=()=>{
-      if(ready&&!confirm('Confirmer la remise du cadeau pour '+p.name+' · '+c.name+' ?'))return
-      p.history.unshift({index,before:c.count,time:Date.now(),gift:ready})
-      c.count=ready?0:c.count+1
-      save()
+  if(secret)return
+  $('search').value=''
+  options()
+  $('newCard').hidden=!person()||!available().length
+  if(person()){
+    $('link').value=$('preview').href=location.origin+'/#'+person().secret
+    $('share').querySelector('details').open=false
+    $('log').replaceChildren()
+    $('undo').hidden=!state.history.length||state.history[0].kind==='undo'
+    if(!state.history.length)el('p',$('log'),'Aucun achat pour ce client.')
+    for(const h of state.history){
+      const row=el('div',$('log'),'','row')
+      el('span',row,h.name+' · '+({gift:'Cadeau remis',buy:'+1 achat',undo:'Annulation'})[h.kind]+(h.cancelled?' (annulé)':''))
+      el('small',row,h.login+' · '+new Date(h.created).toLocaleString('fr-FR'))
+    }
+  }
+  $('admin').hidden=!state.stats
+  if(state.stats){
+    $('stats').textContent=state.people.length+' clients · '+state.stats.buys+' achats · '+state.stats.gifts+' cadeaux remis'
+    $('menu').textContent=state.drinks.map(d=>d.name+' × '+d.goal).join(' · ')
+    $('team').textContent=state.staff.map(s=>s.login).join(' · ')
+    $('coffee').hidden=!!state.people.length
+  }
+}
+function idOf(){return person()?.id}
+function available(){return state.drinks.filter(d=>!state.cards.some(c=>c.drink===d.id))}
+function options(){
+  const q=$('search').value.toLowerCase().trim()
+  const list=$('clients')
+  for(const id of ["cards","share","recent","owner","newCard"]) {
+    const item=$(id)
+    if(id==="cards"||id==="owner")item.hidden=!!q
+    else if(id==="newCard")item.hidden=!!q||!person()||!available().length
+    else item.hidden=!!q||!person()
+  }
+  list.replaceChildren()
+  list.add(new Option('Sélectionner un client',''))
+  for(const p of state.people)if(p.name.toLowerCase().includes(q)||String(p.id)===q)
+    list.add(new Option(p.name+' · #'+p.id,p.id))
+  list.value=q?'':idOf()||''
+}
+function change(path,data){
+  task(async()=>{
+    const id=idOf()
+    try{
+      const result=await api(path,data)
+      $('modal').close()
+      await load(result.id??id)
+    }catch(e){
+      if(e.status===409)await load(id)
+      throw e
     }
   })
-  if(!p.history.length)element('p',$('log'),'Aucun achat pour ce client.')
-  p.history.slice(0,5).forEach(h=>{
-    const row=element('div',$('log'),'','row')
-    element('span',row,p.cards[h.index].name+(h.gift?' · Cadeau remis':' · +1 achat'))
-    element('small',row,new Date(h.time).toLocaleString('fr-FR'))
-  })
 }
-$('undo').onclick=()=>{
-  const p=people[current]
-  if(!confirm('Annuler la dernière opération de '+p.name+' ?'))return
-  const h=p.history.shift()
-  p.cards[h.index].count=h.before
-  save()
-}
-$('clients').onchange=e=>{current=Number(e.target.value);render()}
-function openForm(client){
-  $('heading').textContent=client?'Nouveau client':'Ajouter une carte'
-  $('nameLabel').hidden=$('person').disabled=!client
-  $('drinkLabel').hidden=$('drink').disabled=client
-  $('limitLabel').firstChild.textContent=client?'Achats pour un café offert':'Achats pour une boisson offerte'
-  $('person').value=''
-  $('drink').value='Jus'
-  $('limit').value=client?10:5
+function form(path,title,fields){
+  $('heading').textContent=title
+  $('fields').replaceChildren()
+  $('issue').textContent=''
+  for(const [key,label,type='text'] of fields){
+    const wrap=el('label',$('fields'),label)
+    const input=el(type==='select'?'select':'input',wrap,'')
+    input.required=true
+    input.name=key
+    if(type==='select')for(const d of available())input.add(new Option(d.name+' × '+d.goal,d.id))
+    else{
+      input.type=type
+      input.maxLength=type==='password'?128:40
+      if(type==='password'){input.minLength=12;input.autocomplete='new-password'}
+      if(type==='number'){input.min=1;input.max=20;input.value=path==='coffee'?state.drinks[0].goal:5}
+    }
+  }
+  $('entry').onsubmit=e=>{
+    e.preventDefault()
+    const data=Object.fromEntries(new FormData(e.target))
+    if(data.goal)data.goal=Number(data.goal)
+    if(data.drink){data.drink=Number(data.drink);data.id=idOf()}
+    change(path,data)
+  }
   $('modal').showModal()
 }
-$('add').onclick=()=>openForm(true)
-$('newCard').onclick=()=>openForm(false)
-$('cancel').onclick=()=>$('modal').close()
-$('entry').onsubmit=e=>{
+const goal=['goal','Achats pour une boisson offerte','number']
+$('login').onsubmit=e=>{
   e.preventDefault()
-  const goal=Number($('limit').value)
-  if(!$('person').disabled){
-    current=people.length
-    people.push({name:$('person').value.trim(),cards:[card('Café',goal)],history:[]})
-  }else{
-    const name=$('drink').value.trim()
-    const cards=people[current].cards
-    if(cards.some(c=>!c.name.localeCompare(name,'fr',{sensitivity:'base'})))return alert('Cette carte existe déjà.')
-    cards.push(card(name,goal))
-  }
-  $('modal').close()
-  save()
+  const data=Object.fromEntries(new FormData(e.target))
+  e.target.reset()
+  task(async()=>{await api('login',data);await load()})
 }
-render()
+$('logout').onclick=()=>task(async()=>{await api('logout');signedOut()})
+$('refresh').onclick=()=>task(()=>load(idOf()))
+$('search').oninput=options
+$('clients').onchange=e=>{
+  const id=Number(e.target.value)
+  if(id)task(async()=>{try{await load(id)}catch(err){options();throw err}})
+  else options()
+}
+$('cancel').onclick=()=>$('modal').close()
+$('add').onclick=()=>form('customer','Nouveau client',[['name','Nom ou pseudonyme']])
+$('program').onclick=()=>form('drink','Nouvelle boisson',[['name','Boisson'],goal])
+$('coffee').onclick=()=>form('coffee','Seuil Café',[goal])
+$('employee').onclick=()=>form('staff','Nouveau caissier',[['login','Identifiant'],['password','Mot de passe (12 caractères minimum)','password']])
+$('newCard').onclick=()=>form('card','Ajouter une carte',[['drink','Boisson','select']])
+$('undo').onclick=()=>{if(confirm('Annuler la dernière opération de '+person().name+' ?'))change('undo',{id:idOf(),event:state.history[0].id})}
+$('rotate').onclick=()=>{if(confirm('Désactiver le lien actuel ?'))change('rotate',{id:idOf()})}
+window.onhashchange=()=>location.reload()
+task(async()=>{try{await load()}catch(e){if(e.status!==401)throw e}})
 </script>
 </html>
