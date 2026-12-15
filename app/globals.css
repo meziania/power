@@ -1,58 +1,58 @@
-:root{--acid:#c1ff00;--pad:6vw;--display:Anton,Impact,sans-serif;color-scheme:dark;scroll-behavior:smooth}
+:root{--gold:#e8bc71;--pad:6vw;--display:Anton,Impact,sans-serif;color-scheme:dark;scroll-behavior:smooth}
 *{box-sizing:border-box}
-body{margin:0;background:#000;color:#f8f8f4;font:500 16px 'Manrope Variable',sans-serif}
+body{margin:0;background:#000;color:#fffaf5;font:500 16px 'Manrope Variable',sans-serif}
 main{overflow:clip}
 a,button{color:inherit;text-decoration:none;font:inherit;cursor:pointer;background:none;border:none;padding:0;transition:color .22s,background .22s,transform .22s}
 button:focus-visible,a:focus-visible{outline:3px solid orange;outline-offset:5px}
-a:hover,button:hover,span{color:var(--acid)}
+a:hover,button:hover,span{color:var(--gold)}
 header,nav,.logo,.visit,.cta,.rail,.rail a,.rail button,.textlink,.end,.tabs,.drink button{display:flex;align-items:center}
 header{position:absolute;inset:0 0 auto;z-index:6;justify-content:space-between;padding:clamp(22px,4vh,52px) var(--pad)}
 .logo{font:clamp(29px,2.5vw,55px)/1 var(--display);letter-spacing:-.035em;transform:skew(-9deg);gap:.12em}
 .logo img{width:.84em;height:1.14em;transform:skew(9deg)}
 nav{gap:3.1vw;font-weight:650;font-size:clamp(14px,1.02vw,21px)}
 .visit,.cta,.textlink,.tabs button,.end>a:last-child{gap:10px;font-weight:800;font-size:14px}
-.visit{padding:12px 22px;border:1px solid #74766d;border-radius:50px}
-.visit svg{color:var(--acid)}
-.visit:hover{border-color:var(--acid)}
+.visit{padding:12px 22px;border:1px solid #8e734e;border-radius:50px}
+.visit svg{color:var(--gold)}
+.visit:hover{border-color:var(--gold)}
 .hamb{display:none}
 #story{position:relative}
 .sticky{position:sticky;top:0;height:100svh;margin-bottom:-100svh;pointer-events:none}
-#poster{width:min(64vw,104svh);position:absolute;left:72%;top:51%;translate:-50% -50%;mask-image:radial-gradient(ellipse,#000 53%,transparent 72%)}
+#poster{width:min(64vw,104svh);position:absolute;left:72%;top:51%;translate:-50% -50%;mask-image:radial-gradient(ellipse,#000 57%,transparent 79%)}
 #poster img{width:100%;display:block}
 #hero,.chapter,#experience{position:relative;display:flex;align-items:center;min-height:max(100svh,690px);padding:110px var(--pad);z-index:2;pointer-events:none}
 section :is(a,button){pointer-events:auto}
 .intro{padding-top:2vh}
 .kicker,.rail,.details strong{font:750 clamp(11px,.82vw,16px)/1.4 'Manrope Variable',sans-serif;text-transform:uppercase;letter-spacing:.19em}
-.kicker{color:var(--acid);display:flex;align-items:center;gap:14px;margin-bottom:3vh}
-.kicker:before{content:'';width:42px;height:2px;background:var(--acid)}
+.kicker{color:var(--gold);display:flex;align-items:center;gap:14px;margin-bottom:3vh}
+.kicker:before{content:'';width:42px;height:2px;background:var(--gold)}
 h1,h2{font:400 min(11.4vw,18svh)/1.015 var(--display);letter-spacing:-.032em;margin:0;transform:skew(-6deg);transform-origin:left bottom}
 h1{margin-left:-.05em}
 h2{font-size:clamp(74px,9vw,190px)}
-p{font-size:clamp(16px,1.28vw,24px);color:#bdbfba;line-height:1.55;margin:3.5vh 0;max-width:32em}
-.cta{display:inline-flex;border-radius:55px;background:var(--acid);color:#080a00;gap:30px;padding:18px 28px;font-size:15px;letter-spacing:-.02em}
+p{font-size:clamp(16px,1.28vw,24px);color:#d4c7bc;line-height:1.55;margin:3.5vh 0;max-width:32em}
+.cta{display:inline-flex;border-radius:55px;background:var(--gold);color:#1d1006;gap:30px;padding:18px 28px;font-size:15px;letter-spacing:-.02em}
 .cta:hover,.tabs button:hover{background:#fff;color:#000;transform:translateY(-2px)}
 .rail{position:absolute;bottom:4.5vh;left:var(--pad);right:var(--pad);justify-content:space-between;color:#c6c7c3;font-size:10px;letter-spacing:.16em}
 .rail a,.rail button{gap:12px;text-transform:uppercase;letter-spacing:inherit}
-i{display:grid;place-items:center;border-radius:50%;border:1px solid #ffffff50;font:17px Arial;width:35px;height:35px;color:var(--acid)}
+i{display:grid;place-items:center;border-radius:50%;border:1px solid #ffffff50;font:17px Arial;width:35px;height:35px;color:var(--gold)}
 .rail button i{font-size:13px}
 .chapter{justify-content:flex-end}
 .copy{width:39vw}
-.textlink{gap:23px;width:fit-content;border-bottom:1px solid var(--acid);padding-bottom:8px}
-.panel{position:relative;z-index:3;padding:10vw 12vw;background:#10110f}
+.textlink{gap:23px;width:fit-content;border-bottom:1px solid var(--gold);padding-bottom:8px}
+.panel{position:relative;z-index:3;padding:10vw 12vw;background:#1c100b}
 .tabs{gap:10px;margin:48px 0 28px}
-.tabs button{border-radius:40px;border:1px solid #484944;padding:12px 24px}
-.tabs [aria-pressed=true]{background:var(--acid);color:black}
-.drink{border-bottom:1px solid #363833}
+.tabs button{border-radius:40px;border:1px solid #72553b;padding:12px 24px}
+.tabs [aria-pressed=true]{background:var(--gold);color:black}
+.drink{border-bottom:1px solid #503726}
 .drink button{width:100%;padding:24px 0;font-size:clamp(21px,2.5vw,55px);letter-spacing:-.04em;font-weight:650;text-align:left}
 .drink small{margin-left:auto;font-size:16px;letter-spacing:0;white-space:nowrap;padding:0 3vw}
 .drink p{margin:0 0 28px}
-.drink strong,.note{font-size:13px;color:#a1a499}
-#experience{isolation:isolate;background:#080909}
+.drink strong,.note{font-size:13px;color:#c6ad97}
+#experience{isolation:isolate;background:#160f09}
 #experience img,#experience:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
 #experience:before{content:'';background:linear-gradient(90deg,#000d,transparent 95%);z-index:-1}
 #experience p{color:white}
-.pass{position:absolute;left:7vw;width:40vw;aspect-ratio:1.64;background:var(--acid);color:#080808;display:grid;place-items:center;font:italic 5vw var(--display);transform:rotate(-10deg);border-radius:2vw}
-.pass.back{color:var(--acid);background:#191a16}
+.pass{position:absolute;left:7vw;width:40vw;aspect-ratio:1.64;background:var(--gold);color:#080808;display:grid;place-items:center;font:italic 5vw var(--display);transform:rotate(-10deg);border-radius:2vw}
+.pass.back{color:var(--gold);background:#312016}
 .live .pass{visibility:hidden}
 .details,.end{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
 .details{margin:70px 0}
@@ -62,7 +62,7 @@ i{display:grid;place-items:center;border-radius:50%;border:1px solid #ffffff50;f
 @media(max-width:800px){
 header{padding:20px var(--pad)}
 nav{display:none}
-nav.open{display:grid;position:absolute;top:100%;left:0;width:100%;padding:30px var(--pad);gap:26px;background:#090b08;font-size:20px}
+nav.open{display:grid;position:absolute;top:100%;left:0;width:100%;padding:30px var(--pad);gap:26px;background:#140d09;font-size:20px}
 .visit{margin-left:auto;padding:9px 16px;font-size:13px}
 .hamb{display:block;margin-left:20px;font-size:24px}
 #hero,.chapter,#experience{min-height:max(100svh,740px);padding:90px var(--pad)}
@@ -98,3 +98,53 @@ main:not(.live) #our-coffee{background:url(/power.webp) no-repeat 3% center/45% 
 #our-coffee{background:url(/power.webp) no-repeat 3% center/45% auto}
 }
 @media(max-width:800px) and (prefers-reduced-motion:reduce){#our-coffee{background-position:50% 0;background-size:auto 40%}}
+
+/* Foil type and revolving member seal */
+h1 span,.chapter h2 span{
+  background:linear-gradient(110deg,#c4843d,#fde4ac 32%,#e4ac55 61%,#ffdca1);
+  background-clip:text;color:transparent;padding-right:.035em
+}
+.visit svg,.details strong,.drink small{color:var(--gold)}
+.seal{width:clamp(96px,9vw,148px);position:absolute;right:5vw;bottom:15%;color:var(--gold);display:grid;place-items:center;background:#100a04d9;border-radius:50%;outline:1px solid #d4a45e70;backdrop-filter:blur(8px)}
+.seal svg{width:100%;font:700 10px 'Manrope Variable',sans-serif;letter-spacing:1.5px}
+.seal img{position:absolute;width:26%}
+.seal:hover{transform:scale(1.08);color:#fff}
+.steps{display:flex;gap:clamp(12px,2vw,44px);border-bottom:1px solid #795232;margin-top:32px}
+.steps button{padding:12px 0;font-size:14px;font-weight:750;color:#bfaa96;border-bottom:2px solid transparent}
+.steps button[aria-pressed=true],.steps button:hover{color:var(--gold);border-color:var(--gold)}
+.tasting p{min-height:8em;margin:20px 0}
+.tasting em{font:italic 1.8em Georgia,serif;color:#fff8ed;display:block;margin-bottom:10px}
+#menu{padding:9vw var(--pad);display:grid;grid-template-columns:37% 1fr;gap:9vw;align-items:start;border-block:1px solid #745233}
+#menu h2{font-size:clamp(70px,7.7vw,172px)}
+.menu-art{width:100%;aspect-ratio:.63;position:sticky;top:7vh;overflow:hidden;border-radius:50vw 50vw 0 0;outline:1px solid #d5a969;outline-offset:9px}
+.menu-art img{width:300%;height:auto;display:block;position:absolute;top:50%;translate:0 -50%}
+.caption{position:absolute;inset:auto 0 0;padding:16% 0 8%;text-align:center;font-size:12px;font-weight:750;text-transform:uppercase;letter-spacing:.22em;background:linear-gradient(transparent,#110a06f2)}
+#experience{justify-content:flex-end}
+#experience:before{background:linear-gradient(270deg,#0d0602ee,transparent 80%)}
+.pass{background:#1d110c;color:var(--gold);outline:2px solid var(--gold);outline-offset:-8px}
+#visit{border-top:1px solid #735437}
+@media(prefers-reduced-motion:no-preference){
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes appear{from{opacity:.1;transform:translateY(8px)}}
+  .live:not(.paused) .seal svg{animation:spin 28s linear infinite}
+  .menu-art img{transition:transform .8s cubic-bezier(.65,0,.18,1)}
+  .tasting p,.drink p{animation:appear .38s ease-out}
+}
+@media(max-width:1050px){
+  .tabs button{padding:11px 15px}
+}
+@media(max-width:800px){
+  .seal{width:78px;right:auto;left:6%;bottom:19%}
+  .seal img{height:28px}
+  #menu{display:flex;flex-direction:column;padding:86px var(--pad);gap:44px}
+  .menu-copy{width:100%}
+  .menu-art{position:relative;top:auto;width:min(72vw,340px);align-self:center;aspect-ratio:1.05}
+  .menu-art img{height:auto;position:absolute;top:50%;translate:0 -50%}
+  .caption{padding-bottom:5%}
+  #experience:before{background:linear-gradient(0deg,#090301f5,transparent)}
+  #experience img{object-position:20% center}
+  .steps{gap:22px}
+  .tasting p{min-height:9em}
+}
+@media(max-width:360px){.tabs button{padding:10px}.steps{gap:15px}.seal{width:62px}}
+@media(forced-colors:active){h1 span,.chapter h2 span{color:CanvasText}}

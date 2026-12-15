@@ -9,11 +9,37 @@ function Arrow({up=false}:{up?:boolean}){
   return <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden style={{transform:up?'rotate(-45deg)':undefined}}><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
 }
 function Logo(){return <a className="logo" href="#top"><img src="/bolt.svg" alt="" width="30" height="40"/>POWER</a>}
+function Seal(){
+  return <a className="seal" aria-label="Discover Power Club" href="#power-club">
+    <svg viewBox="0 0 120 120" aria-hidden>
+      <defs><path id="ring" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1 -92 0"/></defs>
+      <circle cx="60" cy="60" r="36" fill="none" stroke="currentColor" strokeWidth=".6"/>
+      <text fill="currentColor"><textPath href="#ring" textLength="286">POWER CLUB  ✦  SPECIALTY COFFEE  ✦  </textPath></text>
+    </svg>
+    <img width="30" height="44" src="/bolt.svg" alt=""/>
+  </a>
+}
+const tasting=[
+  ['First sip','Dark cocoa','A short double espresso opens with the bittersweet edge of dark chocolate.'],
+  ['Mid-palate','Toasted nuts','Give the cup a swirl. As the crema settles, look for a round, roasted hazelnut note.'],
+  ['Finish','Caramel','Let the last sip cool for a moment. The sweetness lingers like the edge of a caramel crust.']
+]
+function Tasting(){
+  const [step,select]=useState(0)
+  return <div className="tasting">
+    <div className="steps">{tasting.map(([label],i)=><button key={label} aria-pressed={i===step} onClick={()=>select(i)}>{label}</button>)}</div>
+    <div aria-live="polite"><p key={step}><em>{tasting[step][1]}</em>{tasting[step][2]}</p></div>
+  </div>
+}
 function Menu(){
   const [category,pick]=useState<keyof typeof drinks>('Espresso')
   const [index,expand]=useState(-1)
   return <section id="menu" className="panel">
-    <div className="kicker">At the bar</div><h2>THE MENU<span>.</span></h2>
+    <div className="menu-art" aria-hidden>
+      <img loading="lazy" src="/drinks.webp" alt="" style={{transform:'translateX(-'+Object.keys(drinks).indexOf(category)*100/3+'%)'}}/>
+      <div className="caption">Nº 0{Object.keys(drinks).indexOf(category)+1} &nbsp; / &nbsp; {category}</div>
+    </div>
+    <div className="menu-copy"><div className="kicker">At the bar</div><h2>THE MENU<span>.</span></h2>
     <div className="tabs">{(Object.keys(drinks) as (keyof typeof drinks)[]).map(c=>
       <button key={c} aria-pressed={category===c} onClick={()=>{pick(c);expand(-1)}}>{c}</button>)}</div>
     <div aria-live="polite">{drinks[category].map(([title,price,description,info],i)=>
@@ -21,7 +47,7 @@ function Menu(){
         <button aria-expanded={index===i} onClick={()=>expand(index===i?-1:i)}>{title}<small>{price} MAD</small><span>{index===i?'−':'+'}</span></button>
         {index===i&&<p>{description}<br/><strong>{info}</strong></p>}
       </div>)}</div>
-    {shop.sample&&<p className="note">Sample menu · Items and prices to be confirmed.</p>}
+    {shop.sample&&<p className="note">Sample menu · Items and prices to be confirmed.</p>}</div>
   </section>
 }
 export default function Home(){
@@ -42,7 +68,7 @@ export default function Home(){
     window.addEventListener('keydown',key)
     return ()=>{mq.removeEventListener('change',update);window.removeEventListener('keydown',key)}
   },[])
-  return <main id="top" className={ready?'live':''}>
+  return <main id="top" className={(ready?'live ':'')+(paused?'paused':'')}>
     {motion&&<Stage paused={paused} flip={club} onReady={show}/>}
     <header onClick={e=>{if((e.target as Element).closest('a'))toggle(false)}}>
       <Logo/>
@@ -56,27 +82,27 @@ export default function Home(){
         <div className="intro">
           <div className="kicker">Specialty coffee</div>
           <h1>FUEL YOUR<br/><span>POWER.</span></h1>
-          <p>Bold espresso. Electric energy.<br/>Coffee for people in motion.</p>
+          <p>Dark cocoa, toasted nuts, a caramel finish.<br/>Discover our house espresso.</p>
           <a className="cta" href="#menu">Explore menu <Arrow up/></a>
         </div>
-        <div className="rail"><a href="#our-coffee"><i>↓</i>Scroll to explore</a>
+        <Seal/><div className="rail"><a href="#our-coffee"><i>↓</i>Scroll to explore</a>
         {motion&&ready&&<button aria-pressed={paused} onClick={()=>pause(!paused)}><i>{paused?'▶':'Ⅱ'}</i>{paused?'Play':'Pause'} motion</button>}</div>
       </section>
       <section className="chapter" id="our-coffee">
         <div className="copy"><div className="kicker">Our coffee</div>
         <h2>IN THE<br/><span>SHOT.</span></h2>
-        <p>Start with a double espresso. Look for the deep cocoa notes first, then the sweetness of toasted nuts as it cools.</p>
+        <Tasting/>
         <a className="textlink" href="#menu">Choose your cup <Arrow/></a></div>
       </section>
     </div>
     <Menu/>
-    <section id="experience"><img src="/room.webp" loading="lazy" alt="Concept for the POWER espresso bar in dark stone and brushed steel"/>
+    <section id="experience"><img src="/room.webp" loading="lazy" alt="Concept for the POWER espresso bar in dark walnut and brass"/>
       <div className="copy"><div className="kicker">The experience</div><h2>INSIDE<br/>POWER<span>.</span></h2>
       <p>The hiss of steam. The click of a portafilter. Take a seat at the bar and watch your shot come together.</p>
       <a className="textlink" href="#visit">Find us <Arrow/></a></div>
     </section>
     <section className="chapter" id="power-club">
-      <div className={'pass '+(club?'back':'')} aria-hidden>{club?'09 / 10':'⚡ POWER CLUB'}</div>
+      <div className={'pass '+(club?'back':'')} aria-hidden>{club?'09 / 10':'POWER CLUB'}</div>
       <div className="copy"><div className="kicker">Loyalty card</div><h2>POWER<br/><span>CLUB.</span></h2>
       <p>One stamp for every coffee. Collect ten and your next coffee is on us. Ask for your card at the bar.</p>
       <button className="cta" onClick={()=>flip(!club)} aria-pressed={club}>{club?'Show front':'Flip card'} <Arrow/></button>

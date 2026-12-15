@@ -112,9 +112,9 @@ function Scene({paused,flip,onReady}:Props){
   })
   return <>
     <ambientLight intensity={1.25}/>
-    <directionalLight color="#fff7e9" position={[-4,6,5]} intensity={3}/>
-    <directionalLight color="#bbff00" position={[4,2,-3]} intensity={13}/>
-    <directionalLight color="#ffffff" position={[-5,2,-2]} intensity={7}/>
+    <directionalLight color="#fff2da" position={[-4,6,5]} intensity={3}/>
+    <directionalLight color="#ffad51" position={[4,2,-3]} intensity={9}/>
+    <directionalLight color="#ffe8d2" position={[-5,2,-2]} intensity={7}/>
     <group ref={rig}><primitive object={product}/><primitive object={pass}/><primitive object={batch}/><primitive object={dust}/><primitive object={haze}/></group>
   </>
 }

@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-const lime='#c1ff00'
+const gold='#e3af57'
 function print(w:number,h:number,draw:(c:CanvasRenderingContext2D)=>void){
   const canvas=document.createElement('canvas')
   canvas.width=w;canvas.height=h
@@ -15,18 +15,35 @@ function bolt(c:CanvasRenderingContext2D,x:number,y:number,s:number){
   c.fill(new Path2D('M19 0h13L19 16h11L2 42l10-20H2Z'))
   c.restore()
 }
+function foil(c:CanvasRenderingContext2D,width:number){
+  const f=c.createLinearGradient(0,0,width,width*.25)
+  ;['#ad6821','#ffecba','#ad6d28','#ffdd94','#d39340','#fff3c7','#bb772a'].forEach((color,i)=>f.addColorStop(i/6,color))
+  return f
+}
+function engraving(c:CanvasRenderingContext2D,width:number,y:number){
+  c.save()
+  c.strokeStyle=foil(c,width);c.globalAlpha=.38;c.lineWidth=1.25
+  for(let i=0;i<32;i++){
+    c.beginPath()
+    for(let x=0;x<=width;x+=4){
+      c.lineTo(x,y+i*5.5+50*Math.sin(x/width*Math.PI*6+i*.097))
+    }
+    c.stroke()
+  }
+  c.restore()
+}
 export function cup(){
   const model=new T.Group()
   const wrap=print(2048,1024,c=>{
-    c.fillStyle='#171818';c.fillRect(0,0,2048,1024)
-    c.fillStyle=lime;c.fillRect(0,980,2048,26)
-    bolt(c,889,182,8.5)
+    c.fillStyle='#18130f';c.fillRect(0,0,2048,1024)
+    engraving(c,2048,856)
+    c.fillStyle=foil(c,2048);c.fillRect(0,980,2048,26)
+    bolt(c,882,130,9.4)
     c.textAlign='center';c.fillStyle='white'
     c.save();c.translate(1024,719);c.transform(1,0,-.16,1,0,0)
     c.font='172px Anton, sans-serif';c.fillText('POWER',-10,0,543);c.restore()
     c.font='bold 20px sans-serif';c.fillText('S P E C I A L T Y    C O F F E E',1024,785)
-    c.strokeStyle='#363736';c.lineWidth=5
-    for(let x=0;x<2048;x+=25)c.stroke(new Path2D('M'+x+' 65l12 11-12 11'))
+
   })
   const shell=new T.MeshStandardMaterial({map:wrap,roughness:.55})
   const lid=new T.MeshStandardMaterial({color:0x151616,roughness:.26,metalness:.26})
@@ -52,30 +69,33 @@ export function cup(){
 }
 export function card(){
   const group=new T.Group()
-  const edge=new T.MeshStandardMaterial({color:0xc1ff00,metalness:.45,roughness:.3})
+  const edge=new T.MeshStandardMaterial({color:0xe3af57,metalness:.45,roughness:.3})
   group.add(new T.Mesh(new RoundedBoxGeometry(4.5,2.75,.065,3,.15),edge))
   for(const back of [false,true]){
     const map=print(1024,626,c=>{
       c.beginPath();c.roundRect(0,0,1024,626,32);c.clip()
-      c.fillStyle=back?'#10110c':lime;c.fillRect(0,0,1024,626)
-      c.fillStyle=back?lime:'#0b0c07'
+      c.fillStyle=back?'#22140c':'#100d0b';c.fillRect(0,0,1024,626)
+      engraving(c,1024,back?559:477)
+      c.strokeStyle=foil(c,1024);c.lineWidth=2
+      c.beginPath();c.roundRect(16,16,992,594,24);c.stroke()
+      c.fillStyle=foil(c,1024)
       c.font='bold 24px sans-serif';c.fillText('P O W E R     /     C L U B',58,75)
       if(back){
         c.font='46px Anton';c.fillText('09 / 10',830,80)
         for(let i=0;i<10;i++){
           const x=130+i%5*190,y=235+Math.floor(i/5)*178
-          c.strokeStyle=lime;c.lineWidth=2;c.beginPath();c.arc(x,y,66,0,2*Math.PI);c.stroke()
+          c.strokeStyle=gold;c.lineWidth=2;c.beginPath();c.arc(x,y,66,0,2*Math.PI);c.stroke()
           if(i<9)bolt(c,x-32,y-42,2)
         }
         c.font='22px sans-serif';c.fillText('SAMPLE CARD',58,581)
       }else{
         c.save();c.transform(1,0,-.14,1,60,0)
-        c.font='258px Anton';c.fillText('POWER',60,426,670);bolt(c,704,170,6.4);c.restore()
+        c.fillStyle='#fffaf2';c.font='258px Anton';c.fillText('POWER',60,426,670);c.fillStyle=foil(c,1024);bolt(c,720,170,6.4);c.restore()
         c.fillText('MEMBER     /     0001',58,561)
         for(let i=0;i<60;i++)c.fillRect(708+i*4,514,i%3+1,58)
       }
     })
-    const face=new T.Mesh(new T.PlaneGeometry(4.49,2.74),new T.MeshStandardMaterial({map,transparent:true,roughness:.39}))
+    const face=new T.Mesh(new T.PlaneGeometry(4.49,2.74),new T.MeshStandardMaterial({map,transparent:true,roughness:.32,metalness:.2}))
     face.position.z=back?-.035:.035;face.rotation.y=back?Math.PI:0;group.add(face)
   }
   return group
@@ -116,7 +136,7 @@ export function mist(){
       void main(){
         float r=length(gl_PointCoord-.5);
         float a=1.-smoothstep(.0,.5,r);
-        gl_FragColor=vec4(mix(vec3(.74,1.,.08),vec3(.91,1.,.81),smoke),strength*a*a);
+        gl_FragColor=vec4(mix(vec3(1.,.68,.29),vec3(1.,.91,.81),smoke),strength*a*a);
       }`})
   const cloud=new T.Points(geometry,material);cloud.frustumCulled=false;return cloud
 }
@@ -148,7 +168,7 @@ export function vapor(){
         float b=noise(2.5*q+2.*a);
         float fog=.45*a+.35*b+.2*noise(7.*q+3.*b);
         float fall=1.-smoothstep(.2,.98,length(p));
-        gl_FragColor=vec4(.62,.96,.025,fade*fall*fog*fog*.62);
+        gl_FragColor=vec4(.86,.41,.12,fade*fall*fog*fog*.62);
       }`})
   const mesh=new T.Mesh(new T.PlaneGeometry(7,6),mat)
   mesh.position.set(.3,.4,-1.3)
