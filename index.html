@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power Coffee · Fidélité</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f5ee;color:#192f29;font:16px system-ui}
+header,main{width:min(980px,92%);margin:auto}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:22px 0;border-bottom:1px solid #dadbd1}
+strong,h1,h2{font-family:Georgia,serif;letter-spacing:-.04em}
+strong{font-size:25px}
+h1{font-size:clamp(36px,6vw,56px);margin:36px 0 22px}
+h2{font-size:30px;margin:0}
+small,label{font-size:13px;font-weight:600}
+button,input,select{font:inherit;border:1px solid #d8dcd4;border-radius:12px;padding:13px;background:white;color:inherit;max-width:100%}
+button{cursor:pointer;font-weight:650}
+button:hover{filter:brightness(.94)}
+.primary{background:#173f35;color:white;border-color:transparent}
+select{flex:1;min-width:180px}
+section{margin:32px 0}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px;margin-top:18px}
+article{padding:26px;border-radius:24px;background:#16493e;color:#fff9eb;display:flex;flex-direction:column}
+article:nth-child(even){background:#ffbc7b;color:#482712}
+article h2{font-size:36px;overflow-wrap:anywhere}
+article p{margin:8px 0 24px}
+.stamps{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:24px}
+i{border:1.5px dashed currentColor;opacity:.58;border-radius:50%;aspect-ratio:1;display:grid;place-items:center;font:600 15px system-ui}
+.done{background:#ffdf97;color:#20372c;opacity:1;border:none;font-size:24px}
+article:nth-child(even) .done{background:#482712;color:white}
+article button{margin-top:auto;color:#18372e;background:#fffaf0;border:none}
+aside{padding:20px;background:white;border-radius:18px;margin-bottom:22px}
+aside .row{padding:12px 0;border-bottom:1px solid #eee;overflow-wrap:anywhere}
+aside small,footer{color:#63706a}
+footer{font-size:13px;margin:20px 0}
+dialog{border:none;border-radius:20px;width:min(400px,94%);padding:26px;color:inherit}
+dialog::backdrop{background:#102f2980}
+form,label{display:grid;gap:12px}
+form{gap:20px}
+[hidden]{display:none!important}
+</style>
+<header><strong>◒ Power Coffee</strong><small>Espace caisse</small></header>
+<main>
+<h1>Cartes de fidélité</h1>
+<div class="row"><select id="clients" aria-label="Client"></select><button class="primary" id="add">+ Nouveau client</button></div>
+<section>
+<div class="row"><h2 id="owner"></h2><button id="newCard">+ Ajouter une carte</button></div>
+<div id="cards"></div>
+</section>
+<aside><div class="row"><b>Dernières opérations</b><button id="undo">Annuler la dernière</button></div><div id="log"></div></aside>
+<footer>Stockage local · Données enregistrées uniquement dans ce navigateur.</footer>
+</main>
+<dialog id="modal"><form id="entry">
+<h2 id="heading"></h2>
+<label id="nameLabel">Nom ou pseudonyme<input id="person" maxlength="35" required pattern=".*\S.*"></label>
+<label id="drinkLabel">Boisson<input id="drink" required maxlength="28" pattern=".*\S.*"></label>
+<label id="limitLabel">Achats pour une boisson offerte<input type="number" id="limit" required min="1" max="20"></label>
+<div class="row"><button type="button" id="cancel">Fermer</button><button class="primary">Enregistrer</button></div>
+</form></dialog>
+<script>
+const $ = id => document.getElementById(id)
+const key = 'power-coffee-v1'
+const people = JSON.parse(localStorage.getItem(key) || '[]')
+let current = 0
+function card(name,goal){return {name,goal,count:0}}
+function save(){
+  try {localStorage.setItem(key,JSON.stringify(people))}
+  catch {alert('Enregistrement impossible. Vérifiez le stockage du navigateur.');location.reload();return}
+  render()
+}
+function element(tag,parent,text,cls=''){
+  const node=document.createElement(tag)
+  node.textContent=text
+  node.className=cls
+  parent.append(node)
+  return node
+}
+function render(){
+  const p=people[current]
+  $('clients').replaceChildren()
+  people.forEach((v,i)=>$('clients').add(new Option(v.name+' · #'+(i+1),i)))
+  if(!p) $('clients').add(new Option('Aucun client'))
+  else $('clients').value=current
+  $('clients').disabled=!p
+  $('owner').textContent=p?'Mes cartes':'Premier client'
+  $('newCard').hidden=!p
+  $('cards').replaceChildren()
+  $('log').replaceChildren()
+  $('undo').hidden=!p?.history.length
+  if(!p){
+    element('p',$('cards'),'Créez un client pour ouvrir sa carte Café.')
+    element('p',$('log'),'Aucune opération.')
+    return
+  }
+  p.cards.forEach((c,index)=>{
+    const a=element('article',$('cards'),'')
+    const top=element('div',a,'','row')
+    element('h2',top,c.name)
+    element('b',top,c.count+' / '+c.goal)
+    const ready=c.count===c.goal
+    element('p',a,ready?'Une boisson offerte vous attend !':'1 boisson offerte après '+c.goal+' achat'+(c.goal>1?'s':''))
+    const grid=element('div',a,'','stamps')
+    for(let i=1;i<=c.goal;i++) element('i',grid,i<=c.count?'✓':i,i<=c.count?'done':'')
+    element('button',a,ready?'Valider le cadeau':'+ Ajouter un achat').onclick=()=>{
+      if(ready&&!confirm('Confirmer la remise du cadeau pour '+p.name+' · '+c.name+' ?'))return
+      p.history.unshift({index,before:c.count,time:Date.now(),gift:ready})
+      c.count=ready?0:c.count+1
+      save()
+    }
+  })
+  if(!p.history.length)element('p',$('log'),'Aucun achat pour ce client.')
+  p.history.slice(0,5).forEach(h=>{
+    const row=element('div',$('log'),'','row')
+    element('span',row,p.cards[h.index].name+(h.gift?' · Cadeau remis':' · +1 achat'))
+    element('small',row,new Date(h.time).toLocaleString('fr-FR'))
+  })
+}
+$('undo').onclick=()=>{
+  const p=people[current]
+  if(!confirm('Annuler la dernière opération de '+p.name+' ?'))return
+  const h=p.history.shift()
+  p.cards[h.index].count=h.before
+  save()
+}
+$('clients').onchange=e=>{current=Number(e.target.value);render()}
+function openForm(client){
+  $('heading').textContent=client?'Nouveau client':'Ajouter une carte'
+  $('nameLabel').hidden=$('person').disabled=!client
+  $('drinkLabel').hidden=$('drink').disabled=client
+  $('limitLabel').firstChild.textContent=client?'Achats pour un café offert':'Achats pour une boisson offerte'
+  $('person').value=''
+  $('drink').value='Jus'
+  $('limit').value=client?10:5
+  $('modal').showModal()
+}
+$('add').onclick=()=>openForm(true)
+$('newCard').onclick=()=>openForm(false)
+$('cancel').onclick=()=>$('modal').close()
+$('entry').onsubmit=e=>{
+  e.preventDefault()
+  const goal=Number($('limit').value)
+  if(!$('person').disabled){
+    current=people.length
+    people.push({name:$('person').value.trim(),cards:[card('Café',goal)],history:[]})
+  }else{
+    const name=$('drink').value.trim()
+    const cards=people[current].cards
+    if(cards.some(c=>!c.name.localeCompare(name,'fr',{sensitivity:'base'})))return alert('Cette carte existe déjà.')
+    cards.push(card(name,goal))
+  }
+  $('modal').close()
+  save()
+}
+render()
+</script>
+</html>
